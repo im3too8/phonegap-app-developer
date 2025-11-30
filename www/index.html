@@ -1,69 +1,382 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="msapplication-tap-highlight" content="no" />
-    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width" />
-    <title>PhoneGap Developer App</title>
-    <link rel="stylesheet" href="css/app.css" type="text/css"/>
-    <script src="js/ms-viewport.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modular Portfolio</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="css/app.css" type="text/css" />
 </head>
-<body ontouchstart="">
-
-    <div class="container">
-        <div class="inner">
-
-            <article id="bot">
-
-                <div class="shadow"></div>
-
-                <div class="monitor">
-                    <div class="cover"></div>
-                    <form id="login-form" class="faded hidden" novalidate>
-                        <label>&gt; Server Address</label>
-                        <input type="url" id="address" class="offset"></input>
-                        <input type="submit" value="Connect" class="offset"></input>
-                        <label></label>
-                        <label class="info">3-finger tap goes home</label>
-                        <label class="info">4-finger tap refreshes</label>
-                    </form>
-                    <div class="visor pulse">
-                        <label>Loading...</label>
-                        <div class="eye left faded"></div>
-                        <div class="eye right faded"></div>
-                    </div>
-                </div>
-
-                <div class="panel top">
-                    <div class="panel visor-cover"></div>
-                </div>
-
-                <div class="panel bottom"></div>
-
-                <div class="footer faded">
-                    <p>
-                        Share usage data
-                        <input type="checkbox" id="analytic-checkbox" class="tgl tgl-light" />
-                        <label for="analytic-checkbox" class="tgl-btn"></label>
-                    </p>
-                    <a href="http://www.adobe.com/special/misc/terms.html" target="_system">Terms</a>
-                    &amp;
-                    <a href="http://www.adobe.com/special/misc/privacy.html" target="_system">Privacy</a>
-                    <div id="version">
-                        %PHONEGAP_APP_VERSION%
-                    </div>
-                </div>
-            </article>
-
-
-        </div>
+<body>
+  <nav class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span id="brandName">Portfolio</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#entrepreneurship">Entrepreneurship</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
     </div>
-    <script src="cordova.js"></script>
-    <script src="js/zepto.min.js"></script>
-    <script src="js/nacl-util.min.js"></script>
-    <script src="js/nacl-fast.min.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/deploy.js"></script>
-    <script src="js/analytic.js"></script>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow" id="availability"></p>
+        <h1 id="fullName"></h1>
+        <p class="subtitle" id="title"></p>
+        <p class="tagline" id="tagline"></p>
+        <div class="hero-actions" id="heroActions"></div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="hero-visual" id="heroVisual"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="personal-info">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h2>Personal Info</h2>
+          </div>
+        </div>
+        <div class="info-grid" id="contactList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Introduction</p>
+            <h2>About Me</h2>
+          </div>
+          <div id="aboutAction"></div>
+        </div>
+        <p class="lead" id="aboutText"></p>
+      </div>
+    </section>
+
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Career</p>
+            <h2>Professional Experience</h2>
+          </div>
+        </div>
+        <div class="card-grid" id="experienceList"></div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="entrepreneurship">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Entrepreneurship</p>
+            <h2>Founder Journey</h2>
+          </div>
+        </div>
+        <div class="card-grid" id="entrepreneurshipList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="achievements">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Highlights</p>
+            <h2>Achievements</h2>
+          </div>
+        </div>
+        <ul class="achievement-list" id="achievementList"></ul>
+      </div>
+    </section>
+
+    <section class="section" id="expertise">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Domains</p>
+            <h2>Expertise Areas</h2>
+          </div>
+        </div>
+        <div class="badge-collection" id="expertiseBadges"></div>
+      </div>
+    </section>
+
+    <section class="section" id="sectors">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Industries</p>
+            <h2>Sectors</h2>
+          </div>
+        </div>
+        <div class="badge-collection" id="sectorBadges"></div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="education">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Academics</p>
+            <h2>Education</h2>
+          </div>
+        </div>
+        <div class="timeline" id="educationList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="container split">
+        <div class="split-column">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Leadership</p>
+              <h2>Soft Skills</h2>
+            </div>
+          </div>
+          <div class="badge-collection" id="softSkillBadges"></div>
+        </div>
+        <div class="split-column">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Technical</p>
+              <h2>Technical Skills</h2>
+            </div>
+          </div>
+          <div class="badge-collection" id="technicalSkillBadges"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="tools">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Toolkit</p>
+            <h2>Tools</h2>
+          </div>
+        </div>
+        <div class="badge-collection" id="toolsBadges"></div>
+      </div>
+    </section>
+
+    <section class="section" id="courses">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Lifelong Learning</p>
+            <h2>Courses & Certificates</h2>
+          </div>
+        </div>
+        <div class="card-grid" id="coursesList"></div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="memberships">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Community</p>
+            <h2>Memberships & Volunteering</h2>
+          </div>
+        </div>
+        <div class="card-grid" id="membershipList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="clients">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Collaborations</p>
+            <h2>Freelance Clients</h2>
+          </div>
+        </div>
+        <div class="client-grid" id="clientLogos"></div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="strengths">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">CliftonStrengths®</p>
+            <h2 id="strengthDomain"></h2>
+          </div>
+        </div>
+        <div class="badge-collection" id="strengthThemes"></div>
+      </div>
+    </section>
+
+    <section class="section" id="languages">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Communication</p>
+            <h2>Languages</h2>
+          </div>
+        </div>
+        <div class="language-list" id="languageList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <p class="eyebrow">Open to Opportunities</p>
+      <h3 id="footerTitle"></h3>
+      <p class="lead" id="footerSubtitle"></p>
+      <div class="badge-collection" id="footerContacts"></div>
+      <p class="footnote">Built with modular JSON data. Edit the content below to update the entire CV.</p>
+    </div>
+  </footer>
+
+  <script id="profile-data" type="application/json">
+    {
+      "settings": {
+        "showProfileImage": true,
+        "showDownloadButton": true
+      },
+      "profile": {
+        "name": "Your Full Name",
+        "title": "Business & Technology Leader",
+        "tagline": "I build digital products, teams, and go-to-market engines that connect strategy with execution.",
+        "availability": "Available for strategic advisory, product leadership, and venture building.",
+        "location": "Based in Anywhere, open to hybrid/remote",
+        "image": "https://via.placeholder.com/420x520.png?text=Profile+Photo"
+      },
+      "contact": [
+        { "icon": "bi-phone", "label": "Phone", "value": "+1 (000) 000-0000", "href": "tel:+10000000000" },
+        { "icon": "bi-envelope", "label": "Email", "value": "hello@example.com", "href": "mailto:hello@example.com" },
+        { "icon": "bi-linkedin", "label": "LinkedIn", "value": "linkedin.com/in/username", "href": "https://linkedin.com/in/username" }
+      ],
+      "about": {
+        "summary": "Multidisciplinary leader with a track record of launching products, scaling operations, and aligning cross-functional teams around measurable outcomes. Passionate about pairing human-centered design with pragmatic delivery.",
+        "cvLink": "#",
+        "cvLabel": "Download CV"
+      },
+      "experience": [
+        {
+          "title": "Senior Product Manager",
+          "company": "Northwind Labs",
+          "industry": "SaaS / B2B",
+          "location": "Remote",
+          "contract": "Full-time",
+          "period": "2021 – Present",
+          "logo": "",
+          "achievements": [
+            "Owned roadmap for a data platform powering 250+ enterprise customers.",
+            "Increased activation by 18% through onboarding redesign and guided setups.",
+            "Led cross-functional squads (Design, Eng, Data) with OKR alignment."
+          ]
+        },
+        {
+          "title": "Digital Transformation Lead",
+          "company": "Contoso Group",
+          "industry": "Consulting",
+          "location": "Hybrid",
+          "contract": "Full-time",
+          "period": "2018 – 2021",
+          "logo": "",
+          "achievements": [
+            "Delivered multi-country ERP rollout with phased change-management.",
+            "Built analytics suite for operations leaders, reducing reporting time by 40%.",
+            "Mentored PMs and analysts on discovery practices and stakeholder mapping."
+          ]
+        }
+      ],
+      "entrepreneurship": [
+        {
+          "title": "Co-Founder & COO",
+          "company": "Atlas Ventures",
+          "industry": "Venture Studio",
+          "location": "Remote",
+          "contract": "Founder",
+          "period": "2016 – 2018",
+          "logo": "",
+          "achievements": [
+            "Launched two MVPs from concept to revenue within six months.",
+            "Built partner ecosystem across design, engineering, and marketing agencies."
+          ]
+        }
+      ],
+      "achievements": [
+        "Speaker at regional product conferences on discovery frameworks.",
+        "Published playbooks for roadmap prioritization and stakeholder alignment.",
+        "Set up analytics instrumentation that informed pricing and packaging changes."
+      ],
+      "expertise": [
+        { "icon": "bi-rocket", "label": "Business Development" },
+        { "icon": "bi-code-slash", "label": "Software Development" },
+        { "icon": "bi-lightning-charge", "label": "Digital Transformation" },
+        { "icon": "bi-diagram-3", "label": "Strategy & Operations" }
+      ],
+      "sectors": [
+        { "icon": "bi-buildings", "label": "Real Estate" },
+        { "icon": "bi-cup-hot", "label": "Hospitality" },
+        { "icon": "bi-heart", "label": "Non-profit" },
+        { "icon": "bi-cpu", "label": "Technology" },
+        { "icon": "bi-mortarboard", "label": "Education" }
+      ],
+      "education": [
+        { "degree": "MBA, Strategy", "institution": "Placeholder University", "period": "2015 – 2017", "logo": "" },
+        { "degree": "BSc, Information Systems", "institution": "City College", "period": "2011 – 2015", "logo": "" }
+      ],
+      "softSkills": [
+        "Leadership", "Communication", "Problem Solving", "Decision Making", "Stakeholder Management", "Change Management"
+      ],
+      "technicalSkills": [
+        "Product Discovery", "Agile Delivery", "APIs", "Data Analysis", "Software Architecture", "SQL", "Python"
+      ],
+      "tools": [
+        { "icon": "bi-code-square", "label": "VS Code" },
+        { "icon": "bi-chat-dots", "label": "ChatGPT" },
+        { "icon": "bi-microsoft", "label": "Microsoft 365" },
+        { "icon": "bi-google", "label": "Google Workspace" },
+        { "icon": "bi-journal-richtext", "label": "Notion" },
+        { "icon": "bi-github", "label": "GitHub" },
+        { "icon": "bi-kanban", "label": "Jira / Trello" },
+        { "icon": "bi-bezier", "label": "Figma" }
+      ],
+      "courses": [
+        { "title": "Project Management with P3.express", "provider": "P3.express Institute", "year": "2024", "duration": "6 weeks" },
+        { "title": "Product Strategy", "provider": "Reforge", "year": "2023", "duration": "8 weeks" },
+        { "title": "Data for Product Managers", "provider": "Coursera", "year": "2022", "duration": "6 weeks" }
+      ],
+      "memberships": [
+        { "title": "Tech Consultant", "organization": "Tarmeem Association", "location": "Eastern Province", "year": "2024" },
+        { "title": "Mentor", "organization": "Startup Weekends", "location": "Global", "year": "2022" }
+      ],
+      "clients": [
+        { "name": "Acme Corp", "logo": "https://via.placeholder.com/140x80.png?text=Acme" },
+        { "name": "Globex", "logo": "https://via.placeholder.com/140x80.png?text=Globex" },
+        { "name": "Initech", "logo": "https://via.placeholder.com/140x80.png?text=Initech" },
+        { "name": "Stark Industries", "logo": "https://via.placeholder.com/140x80.png?text=Stark" }
+      ],
+      "strengths": {
+        "domain": "Influencing",
+        "themes": ["Ideation", "Focus", "Relator", "Communication", "Analytical"]
+      },
+      "languages": [
+        { "icon": "🇸🇦", "label": "Arabic", "proficiency": "Native" },
+        { "icon": "🇺🇸", "label": "English", "proficiency": "Good" }
+      ]
+    }
+  </script>
+  <script src="cordova.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

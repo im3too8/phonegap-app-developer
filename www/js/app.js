@@ -1,364 +1,345 @@
 (function () {
+  const dataElement = document.getElementById('profile-data');
+  const profileData = JSON.parse(dataElement.textContent.trim());
 
-    /* global $, window */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderHero(profileData);
+    renderContacts(profileData.contact);
+    renderAbout(profileData.about, profileData.settings.showDownloadButton);
+    renderExperience('experienceList', profileData.experience, false);
+    renderExperience('entrepreneurshipList', profileData.entrepreneurship, true);
+    renderAchievements(profileData.achievements);
+    renderBadges('expertiseBadges', profileData.expertise);
+    renderBadges('sectorBadges', profileData.sectors);
+    renderEducation(profileData.education);
+    renderSimpleBadges('softSkillBadges', profileData.softSkills);
+    renderSimpleBadges('technicalSkillBadges', profileData.technicalSkills);
+    renderBadges('toolsBadges', profileData.tools);
+    renderCourses(profileData.courses);
+    renderMemberships(profileData.memberships);
+    renderClients(profileData.clients);
+    renderStrengths(profileData.strengths);
+    renderLanguages(profileData.languages);
+    renderFooter(profileData);
+    document.body.classList.add('fade-up');
+  });
 
-    var config = {};
+  function createLogo(name, url) {
+    const logo = document.createElement('div');
+    logo.className = 'logo';
 
-    /* ---------------------------------------------------
-    General
---------------------------------------------------- */
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = `${name} logo`;
+      logo.appendChild(img);
+    } else {
+      logo.textContent = initials(name);
+    }
 
-    $().ready(function () {
-    // Add events
-        $('#login-form').submit(buildSubmit);
-        $('a[target="_system"]').on('click', function (e) {
-            e.preventDefault();
-            window.open($(this).attr('href'), '_system');
-        });
+    return logo;
+  }
 
-        // Issue #27
-        // When input box is selected, the soft-keyboard is shown
-        // but the input box focus is in the incorrect position.
-        $('#address').on('touchstart', function () {
-            $('#address').focus();
-        });
+  function initials(text) {
+    return text
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join('');
+  }
 
-        // On input selection, backup the current address.
-        $('#address').on('focus', function () {
-            $('#address').attr('currentValue', getAddressField());
-        });
+  function renderHero(data) {
+    document.getElementById('availability').textContent = data.profile.availability;
+    document.getElementById('fullName').textContent = data.profile.name;
+    document.getElementById('title').textContent = data.profile.title;
+    document.getElementById('tagline').textContent = data.profile.tagline;
+    document.getElementById('brandName').textContent = data.profile.name.split(' ')[0] || 'Portfolio';
+    document.getElementById('footerTitle').textContent = data.profile.name;
+    document.getElementById('footerSubtitle').textContent = data.profile.availability;
 
-        // On input de-selection, restore backup if there is no content.
-        $('#address').on('blur', function () {
-            var $address = $('#address');
+    const heroActions = document.getElementById('heroActions');
+    heroActions.innerHTML = '';
 
-            var whitespaceRegex = /^\s*$/;
+    const contactButton = createButton('Contact', 'bi-send-fill', '#contact');
+    heroActions.appendChild(contactButton);
 
-            if (whitespaceRegex.test(getAddressField())) {
-                $address.val($address.attr('currentValue'));
-            }
-            $address.attr('currentValue', '');
-        });
+    if (data.settings.showDownloadButton && data.about.cvLink) {
+      const downloadBtn = createButton(data.about.cvLabel || 'Download CV', 'bi-cloud-arrow-down', data.about.cvLink, true);
+      heroActions.appendChild(downloadBtn);
+    }
 
-        // Allow user to opt in/out of analytics
-        $('#analytic-checkbox').on('change', function (data) {
-            window.phonegap.app.analytic.setPermission(config, $('#analytic-checkbox').prop('checked'));
-            console.log(window.phonegap.app.analytic.getPermissionStatus(config));
-        });
+    const heroMeta = document.getElementById('heroMeta');
+    heroMeta.innerHTML = '';
+    const locationChip = document.createElement('span');
+    locationChip.className = 'chip';
+    locationChip.innerHTML = `<i class="bi bi-geo-alt"></i> ${data.profile.location}`;
+    heroMeta.appendChild(locationChip);
 
-        // Work around CSS browser issues.
-        supportBrowserQuirks();
+    if (data.settings.showProfileImage && data.profile.image) {
+      const heroVisual = document.getElementById('heroVisual');
+      const img = document.createElement('img');
+      img.src = data.profile.image;
+      img.alt = `${data.profile.name} portrait`;
+      heroVisual.appendChild(img);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'placeholder';
+      placeholder.textContent = initials(data.profile.name);
+      document.getElementById('heroVisual').appendChild(placeholder);
+    }
+  }
+
+  function createButton(label, icon, href, primary) {
+    const button = document.createElement('a');
+    button.className = primary ? 'button primary' : 'button';
+    button.href = href || '#';
+    button.innerHTML = `<i class="bi ${icon}"></i>${label}`;
+    return button;
+  }
+
+  function renderContacts(list, target) {
+    const container = target || document.getElementById('contactList');
+    container.innerHTML = '';
+    const useBadges = container.classList.contains('badge-collection');
+
+    list.forEach((item) => {
+      if (useBadges) {
+        const badge = document.createElement('a');
+        badge.className = 'badge';
+        badge.href = item.href || '#';
+        badge.target = item.href?.startsWith('http') ? '_blank' : '_self';
+        badge.rel = 'noreferrer noopener';
+        badge.innerHTML = `<i class="bi ${item.icon}"></i>${item.value}`;
+        container.appendChild(badge);
+      } else {
+        const card = document.createElement('a');
+        card.className = 'info-card';
+        card.href = item.href || '#';
+        card.target = item.href?.startsWith('http') ? '_blank' : '_self';
+        card.rel = 'noreferrer noopener';
+
+        card.innerHTML = `
+          <div class="icon-wrap"><i class="bi ${item.icon}"></i></div>
+          <div class="info-text">
+            <strong>${item.label}</strong>
+            <span>${item.value}</span>
+          </div>
+        `;
+
+        container.appendChild(card);
+      }
     });
+  }
 
-    $(document).on('deviceready', function () {
-    // Add slight delay to allow DOM rendering to finish.
-    // Avoids flicker on slower devices.
-        setTimeout(function () {
-        // allow the screen to dim when returning from the served app
-            window.plugins.insomnia.allowSleepAgain();
+  function renderAbout(about, showDownload) {
+    document.getElementById('aboutText').textContent = about.summary;
+    const action = document.getElementById('aboutAction');
+    action.innerHTML = '';
 
-            navigator.splashscreen.hide();
-            $('.footer').removeClass('faded');
+    if (showDownload && about.cvLink) {
+      const btn = createButton(about.cvLabel || 'Download CV', 'bi-download', about.cvLink, true);
+      action.appendChild(btn);
+    }
+  }
 
-            // %HOCKEYAPP
+  function renderExperience(containerId, items, highlight) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
 
-            // Load configuration
-            window.phonegap.app.config.load(function (data) {
-            // store the config data
-                config = data;
+    items.forEach((role) => {
+      const card = document.createElement('article');
+      card.className = highlight ? 'card highlight' : 'card';
 
-                // load analytics permission value
-                $('#analytic-checkbox').prop('checked', window.phonegap.app.analytic.getPermissionStatus(config));
-                window.phonegap.app.analytic.logEvent(config, 'startup', 'deviceready');
+      const header = document.createElement('div');
+      header.className = 'header';
+      header.appendChild(createLogo(role.company, role.logo));
 
-                // Attach window.onerror function to detect errors within the app
-                window.onerror = function (message, source, line, col, errorStack) {
-                    var analyticInfo = window.phonegap.app.analytic.basicGELF();
-                    analyticInfo.short_message = 'errorInWindow';
-                    analyticInfo.error_message = message;
-                    analyticInfo._source = source;
-                    analyticInfo._line = line;
-                    analyticInfo._col = col;
-                    analyticInfo._error_stack = JSON.stringify(errorStack);
+      const meta = document.createElement('div');
+      meta.innerHTML = `<h3>${role.title}</h3>
+        <p class="subtitle">${role.company} • ${role.industry}</p>`;
+      header.appendChild(meta);
 
-                    window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                };
+      const badges = document.createElement('div');
+      badges.className = 'badge-row';
+      badges.innerHTML = `
+        <span><i class="bi bi-geo"></i>${role.location}</span>
+        <span><i class="bi bi-briefcase"></i>${role.contract}</span>
+        <span><i class="bi bi-calendar2"></i>${role.period}</span>
+      `;
 
-                // load server address
-                if (config.address) {
-                    $('#address').val(config.address);
-                }
+      const list = document.createElement('ul');
+      list.className = 'list';
+      (role.achievements || []).forEach((item) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="bullet">•</span><span>${item}</span>`;
+        list.appendChild(li);
+      });
 
-                setTimeout(function () {
-                    $('.alert').removeClass('alert');
-                    $('.visor').removeClass('pulse');
-                    $('.visor label').html('Hi!');
-                    $('.visor .eye').removeClass('faded');
-                }, 1750);
-
-                setTimeout(openBot, 2750);
-                setTimeout(function () {
-                    $('.visor .eye').addClass('hidden');
-                }, 3350);
-            });
-        }, 350);
+      card.appendChild(header);
+      card.appendChild(badges);
+      card.appendChild(list);
+      container.appendChild(card);
     });
+  }
 
-    /* ---------------------------------------------------
-    UI - General
---------------------------------------------------- */
+  function renderAchievements(items) {
+    const list = document.getElementById('achievementList');
+    list.innerHTML = '';
 
-    function openBot () {
-        $('.monitor form').removeClass('hidden');
-        setTimeout(function () {
-            $('.panel.top').addClass('open');
-            $('.visor').addClass('fade-out');
-            $('.monitor form').removeClass('faded');
-            setTimeout(function () {
-                $('.visor').addClass('hidden');
-            }, 550);
-        }, 50);
-    }
+    items.forEach((item) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="icon"><i class="bi bi-trophy"></i></span><span>${item}</span>`;
+      list.appendChild(li);
+    });
+  }
 
-    function closeBot () {
-        $('.visor').removeClass('hidden');
-        setTimeout(function () {
-            $('.panel.top').removeClass('open');
-            $('.visor').removeClass('fade-out');
-            $('.monitor form').addClass('faded');
-            setTimeout(function () {
-                $('.monitor form').addClass('hidden');
-            }, 550);
-        }, 50);
-    }
+  function renderBadges(containerId, items) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
 
-    // Note that the bot needs to be closed to be able to view this
-    function updateMessage (msg) {
-        $('.visor').removeClass('pulse');
-        $('.visor label').html(msg.toUpperCase());
-    }
+    items.forEach((item) => {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.innerHTML = `<i class="bi ${item.icon || 'bi-dot'}"></i>${item.label}`;
+      container.appendChild(badge);
+    });
+  }
 
-    function errorMessage (msg) {
-        updateMessage(msg);
-        $('.visor').removeClass('pulse');
-        $('.monitor').addClass('alert');
-    }
+  function renderSimpleBadges(containerId, items) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
 
-    function pulsingMessage (msg) {
-        updateMessage(msg);
-        $('.visor').addClass('pulse');
-    }
+    items.forEach((label) => {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = label;
+      container.appendChild(badge);
+    });
+  }
 
-    function alternatingPulsingMessage (msg1, msg2) {
-        return setInterval(function () {
-            var currentMsg = $('.visor label').text();
-            var newMsg = (currentMsg === msg1.toUpperCase()) ? msg2 : msg1;
-            pulsingMessage(newMsg);
-        }, 1500);
-    }
+  function renderEducation(items) {
+    const timeline = document.getElementById('educationList');
+    timeline.innerHTML = '';
 
-    function clearAlternatingPulsingMessage (timer) {
-        clearInterval(timer);
-    }
+    items.forEach((entry) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'timeline-card';
 
-    /* ---------------------------------------------------
-    UI - Form
---------------------------------------------------- */
+      const card = document.createElement('div');
+      card.className = 'card';
+      const header = document.createElement('div');
+      header.className = 'header';
+      header.appendChild(createLogo(entry.institution, entry.logo));
 
-    function buildSubmit () {
-        closeBot();
-        updateMessage('');
-        setTimeout(function () {
-            pulsingMessage('Connecting...');
-            onBuildSubmitSuccess();
-        }, 500);
+      const meta = document.createElement('div');
+      meta.innerHTML = `<h3>${entry.degree}</h3><p class="subtitle">${entry.institution}</p>`;
+      header.appendChild(meta);
 
-        return false;
-    }
+      const period = document.createElement('div');
+      period.className = 'badge-row';
+      period.innerHTML = `<span><i class="bi bi-calendar3"></i>${entry.period}</span>`;
 
-    function onBuildSubmitSuccess () {
-        var analyticInfo;
-        var msgTimer = alternatingPulsingMessage('Downloading...', 'Tap to cancel');
-        listenForCancel();
+      card.appendChild(header);
+      card.appendChild(period);
+      wrapper.appendChild(card);
+      timeline.appendChild(wrapper);
+    });
+  }
 
-        // variables to ensure we only send one unique analytic event
-        var analyticDownloadToggle = false;
-        var analyticExtractToggle = false;
+  function renderCourses(items) {
+    const container = document.getElementById('coursesList');
+    container.innerHTML = '';
 
-        // update config data
-        config.URL = document.URL;
-        config.address = getAddressField();
+    items.forEach((course) => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="header">
+          <div class="logo">${initials(course.provider)}</div>
+          <div>
+            <h3>${course.title}</h3>
+            <p class="subtitle">${course.provider}</p>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span><i class="bi bi-calendar-event"></i>${course.year}</span>
+          ${course.duration ? `<span><i class="bi bi-clock-history"></i>${course.duration}</span>` : ''}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
 
-        window.phonegap.app.config.save(config, function () {
-        // don't allow the screen to dim when serving an app
-            window.plugins.insomnia.keepAwake();
+  function renderMemberships(items) {
+    const container = document.getElementById('membershipList');
+    container.innerHTML = '';
 
-            setTimeout(function () {
-                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                analyticInfo.short_message = 'connection submit';
-                window.phonegap.app.analytic.logEvent(config, analyticInfo);
+    items.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="header">
+          <div class="logo">${initials(item.organization)}</div>
+          <div>
+            <h3>${item.title}</h3>
+            <p class="subtitle">${item.organization}</p>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span><i class="bi bi-geo"></i>${item.location}</span>
+          <span><i class="bi bi-calendar3"></i>${item.year}</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
 
-                window.phonegap.app.downloadZip({
-                    address: getAddress(),
-                    onProgress: function (data) {
-                        if (data.status === 1) {
-                            if (!analyticDownloadToggle) {
-                                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                                analyticInfo.short_message = 'connection download';
-                                window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                                analyticDownloadToggle = true;
-                            }
-                        } else if (data.status === 2) {
-                            if (!analyticExtractToggle) {
-                                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                                analyticInfo.short_message = 'connection extract';
-                                window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                                analyticExtractToggle = true;
-                            }
+  function renderClients(items) {
+    const container = document.getElementById('clientLogos');
+    container.innerHTML = '';
 
-                            clearAlternatingPulsingMessage(msgTimer);
-                            updateMessage('Extracting...');
-                        } else if (data.status === 3) {
-                            analyticInfo = window.phonegap.app.analytic.basicGELF();
-                            analyticInfo.short_message = 'connection success';
-                            window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                            clearAlternatingPulsingMessage(msgTimer);
-                            updateMessage('Success!');
-                        }
-                    },
-                    onDownloadError: function (e) {
-                        clearAlternatingPulsingMessage(msgTimer);
-                        onBuildSubmitError('Download Error!');
-                        var errorString = 'Unable to download archive from the server.\n\n';
+    items.forEach((client) => {
+      const card = document.createElement('div');
+      card.className = 'client-card';
+      if (client.logo) {
+        const img = document.createElement('img');
+        img.src = client.logo;
+        img.alt = `${client.name} logo`;
+        card.appendChild(img);
+      } else {
+        card.textContent = client.name;
+      }
+      container.appendChild(card);
+    });
+  }
 
-                        if (e) {
-                        // fix for wp8 since it returns an object as opposed to just an int
-                            if (e.code) e.type = e.code;
+  function renderStrengths(data) {
+    document.getElementById('strengthDomain').textContent = `Domain: ${data.domain}`;
+    renderSimpleBadges('strengthThemes', data.themes);
+  }
 
-                            if (e.type === 1) {
-                                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                                analyticInfo.short_message = 'connection failure';
-                                analyticInfo._error_msg = 'invalid url';
-                                window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                                errorString += 'Please enter a valid url to connect to.';
-                            } else if (e.type === 2) {
-                                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                                analyticInfo.short_message = 'connection failure';
-                                analyticInfo._error_msg = 'unable to connect';
-                                window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                                errorString += 'Unable to properly connect to the server.';
-                            } else if (e.type === 3) {
-                                analyticInfo = window.phonegap.app.analytic.basicGELF();
-                                analyticInfo.short_message = 'connection failure';
-                                analyticInfo._error_msg = 'unable to unzip';
-                                window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                                errorString += 'Unable to properly unzip the archive.';
-                            }
-                        }
+  function renderLanguages(items) {
+    const container = document.getElementById('languageList');
+    container.innerHTML = '';
 
-                        setTimeout(function () {
-                            navigator.notification.alert(
-                                errorString,
-                                function () {}
-                            );
-                        }, 4000);
-                    },
-                    onCancel: function (e) {
-                        analyticInfo = window.phonegap.app.analytic.basicGELF();
-                        analyticInfo.short_message = 'connection canceled';
-                        window.phonegap.app.analytic.logEvent(config, analyticInfo);
-                        clearAlternatingPulsingMessage(msgTimer);
-                        onUserCancel();
-                    }
-                });
-            }, 1000);
-        });
-    }
+    items.forEach((lang) => {
+      const row = document.createElement('div');
+      row.className = 'language-item';
+      row.innerHTML = `
+        <span class="flag">${lang.icon || '🌐'}</span>
+        <div>
+          <strong>${lang.label}</strong>
+          <p class="subtitle">${lang.proficiency}</p>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
 
-    function onBuildSubmitError (message) {
-        errorMessage('Error!');
-        removeListenerForCancel();
-        setTimeout(function () {
-            message = message || 'Timed out!';
-            errorMessage(message);
-        }, 1500);
-
-        setTimeout(function () {
-            $('.monitor').removeClass('alert');
-            updateMessage('');
-            openBot();
-        }, 3500);
-    }
-
-    function listenForCancel (onCancel) {
-        removeListenerForCancel(); // make sure we aren't multiple-binding
-        $('#bot').on('touchend', function (e) {
-            console.log('triggering...');
-            $(document).trigger('cancelSync');
-        });
-    }
-
-    function removeListenerForCancel () {
-        $('#bot').off('touchend');
-    }
-
-    function onUserCancel () {
-        var message = 'Cancelled';
-        removeListenerForCancel();
-        errorMessage(message);
-
-        setTimeout(function () {
-            $('.monitor').removeClass('alert');
-            updateMessage('');
-            openBot();
-        }, 500);
-    }
-
-    function getAddressField () {
-        var $address = $('#address');
-
-        var address = $address.val() || $address.attr('placeholder');
-
-        return address;
-    }
-
-    function getAddress (path) {
-        var address = getAddressField();
-
-        // default to http:// when no protocol exists
-        address = (address.match(/^(.*:\/\/)/)) ? address : 'http://' + address;
-
-        // append an optional path
-        if (path) {
-            address += '/' + path;
-
-            // replace double forward slashes with a single forward-slash
-            // except after the protocol (://)
-            address = address.replace(/([^:])\/\//g, '$1/');
-        }
-
-        return address;
-    }
-
-    /* ---------------------------------------------------
-    Browser - Quirks
---------------------------------------------------- */
-
-    function supportBrowserQuirks () {
-    // Issue #51
-    // Windows Phone 8 does not support border-image
-        if (/IEMobile\/10/.test(window.navigator.userAgent)) {
-            var element = document.createElement('style');
-            element.setAttribute('type', 'text/css');
-            element.innerHTML = [
-                '#bot .monitor .cover {',
-                '   background-image: url(img/frame.png);',
-                '   background-size: 270px 220px;',
-                '   background-repeat: no-repeat;',
-                '   border: none;',
-                '}'
-            ].join('\n');
-            document.body.appendChild(element);
-        }
-    }
+  function renderFooter(data) {
+    const container = document.getElementById('footerContacts');
+    container.innerHTML = '';
+    renderContacts(data.contact, container);
+  }
 })();
